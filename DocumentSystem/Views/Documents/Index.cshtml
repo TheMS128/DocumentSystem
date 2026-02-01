@@ -1,0 +1,125 @@
+@using DocumentSystem.Enums
+@model IEnumerable<Document>
+
+@{
+    ViewData["Title"] = "Список документов";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Список документов</h1>
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-house"></i> На главную
+        </a>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> Создать документ
+        </a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle shadow-sm p-3 mb-5 bg-body rounded">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 30%">Документ / Файл</th>
+                <th style="width: 25%">Реквизиты (Теги)</th>
+                <th style="width: 15%">Статус</th>
+                <th style="width: 15%">Дата создания</th>
+                <th style="width: 15%">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model) {
+            <tr>
+                <td>
+                    <div class="fw-bold fs-5">@item.Title</div>
+                   
+                    @if (!string.IsNullOrEmpty(item.OriginalFileName))
+                    {
+                        <div class="mb-1">
+                            <a asp-action="Download" asp-route-id="@item.DocumentID" class="text-decoration-none text-primary">
+                                <i class="bi bi-paperclip"></i> @item.OriginalFileName
+                            </a>
+                        </div>
+                    }
+
+                    <div class="text-muted small">
+                        Автор: @(item.Author?.LastName ?? "Неизвестный") @(item.Author?.FirstName)
+                    </div>
+                   
+                    @if(!string.IsNullOrEmpty(item.Description))
+                    {
+                        <small class="text-secondary d-block mt-1 text-truncate" style="max-width: 250px;" title="@item.Description">
+                            @item.Description
+                        </small>
+                    }
+                </td>
+
+                <td>
+                    @if (item.Tags.Any())
+                    {
+                        @foreach (var tag in item.Tags.OrderBy(t => t.Category).ThenBy(t => t.Name))
+                        {
+                            @if (tag.Category == TagCategory.DocumentType)
+                            {
+                                <span class="badge bg-primary mb-1" title="Тип документа">@tag.Name</span>
+                            }
+                            else if (tag.Category == TagCategory.Department)
+                            {
+                                <span class="badge bg-info text-dark mb-1" title="Отдел">@tag.Name</span>
+                            }
+                            else if (tag.Category == TagCategory.Case)
+                            {
+                                <span class="badge bg-dark mb-1" title="Дело/Проект">@tag.Name</span>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small fst-italic">Нет меток</span>
+                    }
+                </td>
+
+                <td>
+                    @if (item.Status == DocumentStatus.Approved)
+                    {
+                        <span class="badge bg-success">Согласовано</span>
+                    }
+                    else if (item.Status == DocumentStatus.Rejected)
+                    {
+                        <span class="badge bg-danger">Отклонено</span>
+                    }
+                    else if (item.Status == DocumentStatus.UnderReview)
+                    {
+                        <span class="badge bg-warning text-dark">На рассмотрении</span>
+                    }
+                    else if (item.Status == DocumentStatus.Completed)
+                    {
+                        <span class="badge bg-secondary">Исполнен</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-light text-dark border">Создан</span>
+                    }
+                </td>
+
+                <td>
+                    <div>@item.CreatedAt.ToShortDateString()</div>
+                    <small class="text-muted">@item.CreatedAt.ToShortTimeString()</small>
+                </td>
+
+                <td>
+                    <div class="btn-group" role="group">
+                        <a asp-action="Edit" asp-route-id="@item.DocumentID" class="btn btn-sm btn-outline-warning" title="Редактировать">
+                            Ред.
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.DocumentID" class="btn btn-sm btn-outline-danger" title="Удалить">
+                            Уд.
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
