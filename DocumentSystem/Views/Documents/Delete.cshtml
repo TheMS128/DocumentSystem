@@ -1,0 +1,57 @@
+@model DocumentSystem.Models.Document
+
+@{
+    ViewData["Title"] = "Удаление";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Удаление документа</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад к списку
+    </a>
+</div>
+
+<div class="alert alert-danger shadow-sm">
+    <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Вы уверены?</h4>
+    <p>Вы собираетесь удалить документ <strong>"@Model.Title"</strong>. Это действие нельзя отменить.</p>
+    <hr>
+    <p class="mb-0"><strong>Внимание!</strong> Если к документу прикреплен файл, он также будет безвозвратно удален с сервера.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Название</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+           
+            <dt class="col-sm-3">Дата создания</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToShortDateString() @Model.CreatedAt.ToShortTimeString()</dd>
+           
+            <dt class="col-sm-3">Прикрепленный файл</dt>
+            <dd class="col-sm-9">
+                @(Model.OriginalFileName ?? "Нет файла")
+            </dd>
+           
+            <dt class="col-sm-3">Описание</dt>
+            <dd class="col-sm-9">
+                @if(!string.IsNullOrEmpty(Model.Description))
+                {
+                    @Model.Description
+                }
+                else
+                {
+                    <span class="text-muted fst-italic">Нет описания</span>
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-light">
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="DocumentID" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Подтвердить удаление
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
