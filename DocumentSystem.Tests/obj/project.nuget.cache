@@ -28,15 +28,5 @@
     "C:\\Users\\onisi\\.nuget\\packages\\sqlitepclraw.lib.e_sqlite3\\2.1.11\\sqlitepclraw.lib.e_sqlite3.2.1.11.nupkg.sha512",
     "C:\\Users\\onisi\\.nuget\\packages\\sqlitepclraw.provider.e_sqlite3\\2.1.11\\sqlitepclraw.provider.e_sqlite3.2.1.11.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "Undefined",
-      "level": "Warning",
-      "message": "Problem reading the cache file C:\\Users\\onisi\\RiderProjects\\DocumentSystem\\DocumentSystem.Tests\\obj\\project.nuget.cache : The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. Path: $ | LineNumber: 0 | BytePositionInLine: 0.",
-      "projectPath": "C:\\Users\\onisi\\RiderProjects\\DocumentSystem\\DocumentSystem.Tests\\DocumentSystem.Tests.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\onisi\\RiderProjects\\DocumentSystem\\DocumentSystem.Tests\\DocumentSystem.Tests.csproj",
-      "targetGraphs": []
-    }
-  ]
+  "logs": []
 }
