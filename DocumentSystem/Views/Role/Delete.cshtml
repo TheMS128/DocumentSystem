@@ -1,0 +1,24 @@
+@using Microsoft.AspNetCore.Identity
+@model IdentityRole
+
+@{ ViewData["Title"] = "Удаление роли"; }
+
+<h1>Удаление роли</h1>
+
+<div class="alert alert-danger">
+    <h3>Вы уверены, что хотите удалить роль "@Model.Name"?</h3>
+    <p>Внимание! Эта роль будет автоматически снята со всех пользователей, которые её имеют.</p>
+</div>
+
+<div>
+    <form asp-action="Delete">
+        <input type="hidden" name="id" value="@Model.Id" />
+        
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Удалить
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Отмена
+        </a>
+    </form>
+</div>

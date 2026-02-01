@@ -1,0 +1,35 @@
+@{ ViewData["Title"] = "Назначение роли"; }
+
+<h1>Назначить роль пользователю</h1>
+<hr/>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Assign">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Пользователь</label>
+                <select name="userId" asp-items="ViewBag.Users" class="form-control form-select">
+                    <option value="">-- Выберите пользователя --</option>
+                </select>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Роль</label>
+                <select name="roleName" asp-items="ViewBag.Roles" class="form-control form-select">
+                    <option value="">-- Выберите роль --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-person-check-fill"></i> Назначить
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "Новая роль"; }
+
+<h1>Создание новой роли</h1>
+<hr/>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Название роли</label>
+                <input name="roleName" class="form-control" placeholder="Например: HR-менеджер"/>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg"></i> Создать
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

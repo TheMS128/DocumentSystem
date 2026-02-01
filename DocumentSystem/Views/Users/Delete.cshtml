@@ -1,0 +1,38 @@
+@model ApplicationUser
+
+@{
+    ViewData["Title"] = "Удаление пользователя";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Удаление пользователя</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад к списку
+    </a>
+</div>
+
+<div class="alert alert-danger shadow-sm">
+    <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Вы уверены?</h4>
+    <p>Вы собираетесь удалить пользователя <strong>@Model.Email</strong>. Это действие нельзя отменить.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-2">Email</dt>
+            <dd class="col-sm-10">@Model.Email</dd>
+
+            <dt class="col-sm-2">Имя</dt>
+            <dd class="col-sm-10">@Model.LastName @Model.FirstName</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-light">
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Удалить пользователя
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
