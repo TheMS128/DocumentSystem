@@ -6,105 +6,97 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DocumentSystem.Controllers;
 
-[Authorize]
-    public class TagsController : Controller
+[Authorize(Roles = "Manager, Administrator")]
+public class TagsController : Controller
+{
+    private readonly ApplicationDbContext _context;
+
+    public TagsController(ApplicationDbContext context)
     {
-        private readonly ApplicationDbContext _context;
+        _context = context;
+    }
 
-        public TagsController(ApplicationDbContext context)
+    public async Task<IActionResult> Index()
+    {
+        return View(await _context.Tags.OrderBy(t => t.Category).ThenBy(t => t.Name).ToListAsync());
+    }
+
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(Tag tag)
+    {
+        ModelState.Remove("Documents");
+
+        if (ModelState.IsValid)
         {
-            _context = context;
+            _context.Add(tag);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
+        return View(tag);
+    }
 
-        // GET: Tags
-        public async Task<IActionResult> Index()
-        {
-            return View(await _context.Tags.ToListAsync());
-        }
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var tag = await _context.Tags.FindAsync(id);
+        if (tag == null) return NotFound();
+        return View(tag);
+    }
 
-        // GET: Tags/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Tag tag)
+    {
+        if (id != tag.TagID) return NotFound();
+        
+        ModelState.Remove("Documents");
 
-        // POST: Tags/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Tag tag)
+        if (ModelState.IsValid)
         {
-            if (ModelState.IsValid)
+            try
             {
-                _context.Add(tag);
+                _context.Update(tag);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
             }
-            return View(tag);
-        }
-
-        // GET: Tags/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var tag = await _context.Tags.FindAsync(id);
-            if (tag == null) return NotFound();
-
-            return View(tag);
-        }
-
-        // POST: Tags/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Tag tag)
-        {
-            if (id != tag.TagID) return NotFound();
-
-            if (ModelState.IsValid)
+            catch (DbUpdateConcurrencyException)
             {
-                try
-                {
-                    _context.Update(tag);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!TagExists(tag.TagID)) return NotFound();
-                    else throw;
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(tag);
-        }
-
-        // GET: Tags/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var tag = await _context.Tags
-                .FirstOrDefaultAsync(m => m.TagID == id);
-            if (tag == null) return NotFound();
-
-            return View(tag);
-        }
-
-        // POST: Tags/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var tag = await _context.Tags.FindAsync(id);
-            if (tag != null)
-            {
-                _context.Tags.Remove(tag);
-                await _context.SaveChangesAsync();
+                if (!TagExists(tag.TagID)) return NotFound();
+                throw;
             }
             return RedirectToAction(nameof(Index));
         }
-
-        private bool TagExists(int id)
-        {
-            return _context.Tags.Any(e => e.TagID == id);
-        }
+        return View(tag);
     }
+
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+        var tag = await _context.Tags.FirstOrDefaultAsync(m => m.TagID == id);
+        if (tag == null) return NotFound();
+        return View(tag);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var tag = await _context.Tags.FindAsync(id);
+        if (tag != null)
+        {
+            _context.Tags.Remove(tag);
+            await _context.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool TagExists(int id)
+    {
+        return _context.Tags.Any(e => e.TagID == id);
+    }
+}
