@@ -42,21 +42,26 @@ public class DocumentsController : Controller
         return _context.Documents.Any(e => e.DocumentID == id);
     }
 
+    // --- ИСПРАВЛЕНИЕ 1: Видимость документов ---
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction("Login", "Account");
 
         var query = _context.Documents
             .Include(d => d.Author)
             .Include(d => d.Tags)
             .AsQueryable();
 
+        // Если это не Админ и не Менеджер (т.е. обычный сотрудник) - показываем только его документы.
+        // Менеджеры и Админы видят всё.
         if (!User.IsInRole("Administrator") && !User.IsInRole("Manager"))
         {
             query = query.Where(d => d.AuthorId == user.Id);
         }
 
-        return View(await query.ToListAsync());
+        // Сортировка: Сначала новые
+        return View(await query.OrderByDescending(d => d.CreatedAt).ToListAsync());
     }
 
     public async Task<IActionResult> Download(int? id)
@@ -70,6 +75,8 @@ public class DocumentsController : Controller
         }
 
         var user = await _userManager.GetUserAsync(User);
+        
+        // Проверка прав на скачивание (только автор или руководство)
         if (document.AuthorId != user.Id && !User.IsInRole("Manager") && !User.IsInRole("Administrator"))
         {
             return Forbid();
@@ -97,7 +104,6 @@ public class DocumentsController : Controller
     {
         if (ModelState.IsValid)
         {
-            // Получаем текущего пользователя
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
@@ -109,7 +115,9 @@ public class DocumentsController : Controller
             {
                 Title = model.Title,
                 Description = model.Content,
-                Status = DocumentStatus.Created,
+                // --- ИСПРАВЛЕНИЕ 2: Статус при создании всегда Created ---
+                // Сотрудник не может сам выбрать статус "Согласовано" при создании.
+                Status = DocumentStatus.Created, 
                 CreatedAt = DateTime.Now,
                 AuthorId = user.Id,
                 Tags = new List<Tag>()
@@ -174,6 +182,8 @@ public class DocumentsController : Controller
         if (document == null) return NotFound();
 
         var user = await _userManager.GetUserAsync(User);
+        
+        // Редактировать может Автор или Руководство
         if (document.AuthorId != user.Id && !User.IsInRole("Manager") && !User.IsInRole("Administrator"))
         {
             return Forbid();
@@ -208,6 +218,8 @@ public class DocumentsController : Controller
         if (existingDoc == null) return NotFound();
 
         var user = await _userManager.GetUserAsync(User);
+        
+        // Проверка прав доступа
         if (existingDoc.AuthorId != user.Id && !User.IsInRole("Manager") && !User.IsInRole("Administrator"))
         {
             return Forbid();
@@ -219,7 +231,14 @@ public class DocumentsController : Controller
             {
                 existingDoc.Title = model.Title;
                 existingDoc.Description = model.Content;
-                existingDoc.Status = model.Status;
+
+                // --- ИСПРАВЛЕНИЕ 3: Только Менеджер/Админ меняют статус ---
+                if (User.IsInRole("Administrator") || User.IsInRole("Manager"))
+                {
+                    existingDoc.Status = model.Status;
+                }
+                // Если это обычный сотрудник, мы игнорируем поле Status из формы,
+                // и статус в БД остается без изменений.
 
                 if (model.UploadedFile != null)
                 {
@@ -300,6 +319,7 @@ public class DocumentsController : Controller
                     }
                     catch
                     {
+                        // Логируем ошибку или игнорируем, если файл занят
                     }
                 }
             }

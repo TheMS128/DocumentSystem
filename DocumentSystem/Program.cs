@@ -13,13 +13,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.Password.RequireDigit = false;          // Не требовать цифры
-    options.Password.RequiredLength = 4;            // Мин. длина 4 символа
-    options.Password.RequireNonAlphanumeric = false;// Не требовать спецсимволы (!@#)
-    options.Password.RequireUppercase = false;      // Не требовать заглавные
-    options.Password.RequireLowercase = false;      // Не требовать строчные
+    options.Password.RequireDigit = false;          
+    options.Password.RequiredLength = 4;            
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;      
+    options.Password.RequireLowercase = false;      
     
-    options.User.RequireUniqueEmail = true;         // Email должен быть уникальным
+    options.User.RequireUniqueEmail = true;         
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -28,6 +28,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero; 
 });
 
 builder.Services.AddControllersWithViews();

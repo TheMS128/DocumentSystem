@@ -1,3 +1,4 @@
+@using DocumentSystem.Models
 @using DocumentSystem.Enums
 @model DocumentSystem.ViewModels.DocumentFormViewModel
 
@@ -11,25 +12,25 @@
         <i class="bi bi-arrow-left"></i> Назад к списку
     </a>
 </div>
-<hr />
+<hr/>
 
 <div class="row">
     <div class="col-md-6">
         <form asp-action="Edit" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-           
-            <input type="hidden" asp-for="DocumentID" />
-            <input type="hidden" asp-for="CurrentFileName" />
+
+            <input type="hidden" asp-for="DocumentID"/>
+            <input type="hidden" asp-for="CurrentFileName"/>
 
             <div class="form-group mb-3">
                 <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
+                <input asp-for="Title" class="form-control"/>
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3 p-3 border rounded bg-light">
                 <label class="form-label fw-bold">Файл документа</label>
-               
+
                 @if (!string.IsNullOrEmpty(Model.CurrentFileName))
                 {
                     <div class="mb-2">
@@ -45,7 +46,7 @@
                 }
 
                 <label asp-for="UploadedFile" class="form-label mt-2">Заменить файл (необязательно)</label>
-                <input asp-for="UploadedFile" class="form-control" type="file" />
+                <input asp-for="UploadedFile" class="form-control" type="file"/>
                 <span asp-validation-for="UploadedFile" class="text-danger"></span>
                 <small class="form-text text-muted">Выберите новый файл только если хотите заменить текущий.</small>
             </div>
@@ -78,9 +79,40 @@
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="Status" class="control-label"></label>
-                <select asp-for="Status" asp-items="Html.GetEnumSelectList<DocumentStatus>()" class="form-control"></select>
-                <span asp-validation-for="Status" class="text-danger"></span>
+                <label class="control-label fw-bold">Статус документа</label>
+
+                @if (User.IsInRole("Administrator") || User.IsInRole("Manager"))
+                {
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<DocumentStatus>()"
+                            class="form-select"></select>
+                }
+                else
+                {
+                    <div class="mt-2">
+                        @if (Model.Status == DocumentStatus.Approved)
+                        {
+                            <span class="badge bg-success fs-6">Согласовано</span>
+                        }
+                        else if (Model.Status == DocumentStatus.Rejected)
+                        {
+                            <span class="badge bg-danger fs-6">Отклонено</span>
+                        }
+                        else if (Model.Status == DocumentStatus.UnderReview)
+                        {
+                            <span class="badge bg-warning text-dark fs-6">На рассмотрении</span>
+                        }
+                        else if (Model.Status == DocumentStatus.Completed)
+                        {
+                            <span class="badge bg-secondary fs-6">Исполнен</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-light text-dark border fs-6">Создан</span>
+                        }
+
+                        <input type="hidden" asp-for="Status"/>
+                    </div>
+                }
             </div>
 
             <div class="form-group">
@@ -94,5 +126,5 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }
