@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using DocumentSystem.Enums;
 
 namespace DocumentSystem.Models;
 
@@ -9,15 +10,26 @@ public class Document
     public int DocumentID { get; set; }
 
     [Required(ErrorMessage = "Название документа обязательно.")]
-    [StringLength(100, ErrorMessage = "Максимум 100 символов.")]
+    [StringLength(100)]
     public string Title { get; set; }
 
-    [Required(ErrorMessage = "Содержимое обязательно.")]
-    public string Content { get; set; }
+    [Display(Name = "Описание")]
+    public string? Description { get; set; }
 
     [DataType(DataType.Date)]
     [Display(Name = "Дата создания")]
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    [Display(Name = "Статус")]
+    public DocumentStatus Status { get; set; } = DocumentStatus.Created;
+
+    public string? FilePath { get; set; } 
+
+    public string? OriginalFileName { get; set; }
+
+    [NotMapped]
+    [Display(Name = "Файл документа")]
+    public IFormFile? UploadedFile { get; set; }
 
     [Required]
     public string AuthorId { get; set; }
